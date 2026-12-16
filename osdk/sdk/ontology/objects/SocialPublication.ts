@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SocialCell } from './SocialCell.js';
+import type { KotobaArtifact } from './KotobaArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,42 +18,39 @@ import type {
 
 export namespace SocialPublication {
   export type PropertyKeys =
-    | 'authorActorId'
-    | 'cellId'
-    | 'contentHash'
+    | 'canonicalTargetId'
+    | 'coverageScore'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'publicationId'
+    | 'isPublished'
+    | 'ontologyVerificationState'
     | 'publishedAt'
+    | 'repositoryAnchorId'
+    | 'sourceArtifactId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'visibilityLevel';
+    | 'validationDigest';
 
   export interface Links {
     readonly parentCell: $SingleLinkAccessor<SocialCell>;
+    readonly sourceArtifacts: KotobaArtifact.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AuthorActorId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly authorActorId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CellId'
+     *   display name: 'CoverageScore'
      */
-    readonly cellId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ContentHash'
-     */
-    readonly contentHash: $PropType['string'] | undefined;
+    readonly coverageScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -68,6 +66,12 @@ export namespace SocialPublication {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -80,15 +84,33 @@ export namespace SocialPublication {
     /**
      *   property status: active
      *
-     *   display name: 'PublicationId'
+     *   display name: 'IsPublished'
      */
-    readonly publicationId: $PropType['string'];
+    readonly isPublished: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PublishedAt'
      */
     readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceArtifactId'
+     */
+    readonly sourceArtifactId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +123,6 @@ export namespace SocialPublication {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VisibilityLevel'
-     */
-    readonly visibilityLevel: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -128,16 +144,16 @@ export interface SocialPublication extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SocialPublication';
-  primaryKeyApiName: 'publicationId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SocialPublication.ObjectSet;
     props: SocialPublication.Props;
     linksType: SocialPublication.Links;
     strictProps: SocialPublication.StrictProps;
-    requiredProps: 'publicationId';
+    requiredProps: 'entityId';
     apiName: 'SocialPublication';
-    description: 'A published artifact within a social cell, subject to covenant and state-machine rules.';
+    description: 'A published artifact within a social cell, governed by bond and cell state.';
     displayName: 'Social Publication';
     icon: {
       type: 'blueprint';
@@ -146,36 +162,31 @@ export interface SocialPublication extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       parentCell: $ObjectMetadata.Link<SocialCell, false>;
+      sourceArtifacts: $ObjectMetadata.Link<KotobaArtifact, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'publicationId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AuthorActorId'
+       *   display name: 'CanonicalTargetId'
        */
-      authorActorId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CellId'
+       *   display name: 'CoverageScore'
        */
-      cellId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ContentHash'
-       */
-      contentHash: $PropertyDef<'string', 'nullable', 'single'>;
+      coverageScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,6 +202,12 @@ export interface SocialPublication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -203,15 +220,33 @@ export interface SocialPublication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PublicationId'
+       *   display name: 'IsPublished'
        */
-      publicationId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PublishedAt'
        */
       publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceArtifactId'
+       */
+      sourceArtifactId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,16 +259,10 @@ export interface SocialPublication extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VisibilityLevel'
-       */
-      visibilityLevel: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.SocialPublication';
     status: 'ACTIVE';
-    titleProperty: 'publicationId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +272,7 @@ export const SocialPublication = {
   type: 'object',
   apiName: 'SocialPublication',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'publicationId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SocialPublication',

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,76 +34,144 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-mimamori under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
+
+export const objActorIdentity = defineObject({
+  apiName: "ActorIdentity",
+  displayName: "Actor Identity",
+  pluralDisplayName: "Actor Identitys",
+  description: "A registered social actor within the AWAI network plane, bound by manifest.edn contract.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    displayName: str(),
+    registrationTimestamp: ts(),
+    isResident: bool(),
+    trustLevel: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
 
 export const objKeepingBond = defineObject({
   apiName: "KeepingBond",
   displayName: "Keeping Bond",
   pluralDisplayName: "Keeping Bonds",
-  description: "An explicit, consent-bound bond of watchful care between actors, without surveillance or scoring.",
-  primaryKeyPropertyApiName: "bondId",
-  titlePropertyApiName: "bondId",
+  description: "An explicit, consent-bound covenant between actors that enables mutual observation without surveillance.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    bondId: str(),
-    originActorId: str(),
-    targetActorId: str(),
-    consentToken: str(),
-    covenantScope: str(),
-    isActive: bool(),
-    identityId: str(),
-    reportId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    bondState: str(),
+    consentDigest: str(),
+    establishedAt: ts(),
+    revokedAt: ts(),
+    isEgressPermitted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -110,69 +181,23 @@ export const objSocialCell = defineObject({
   apiName: "SocialCell",
   displayName: "Social Cell",
   pluralDisplayName: "Social Cells",
-  description: "A governed unit of social interaction with its own state machine and covenant boundaries.",
-  primaryKeyPropertyApiName: "cellId",
-  titlePropertyApiName: "cellId",
+  description: "A bounded social unit with a state machine governing publication lifecycle.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    cellId: str(),
+    entityId: str(),
     cellState: str(),
     memberCount: int(),
-    governanceMode: str(),
-    lastTransition: ts(),
-    isPublic: bool(),
-    artifactId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSocialPublication = defineObject({
-  apiName: "SocialPublication",
-  displayName: "Social Publication",
-  pluralDisplayName: "Social Publications",
-  description: "A published artifact within a social cell, subject to covenant and state-machine rules.",
-  primaryKeyPropertyApiName: "publicationId",
-  titlePropertyApiName: "publicationId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    publicationId: str(),
-    cellId: str(),
-    authorActorId: str(),
-    contentHash: str(),
-    publishedAt: ts(),
-    visibilityLevel: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCoverageReport = defineObject({
-  apiName: "CoverageReport",
-  displayName: "Coverage Report",
-  pluralDisplayName: "Coverage Reports",
-  description: "A generated report summarizing covenant coverage across the actor network.",
-  primaryKeyPropertyApiName: "reportId",
-  titlePropertyApiName: "reportId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    reportId: str(),
-    generatedAt: ts(),
-    totalBonds: int(),
-    coverageRatio: dbl(),
-    actorCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastTransitionAt: ts(),
+    isSealed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -182,69 +207,123 @@ export const objKotobaArtifact = defineObject({
   apiName: "KotobaArtifact",
   displayName: "Kotoba Artifact",
   pluralDisplayName: "Kotoba Artifacts",
-  description: "A S-form specification artifact used for ontology parity and automated validation.",
-  primaryKeyPropertyApiName: "artifactId",
-  titlePropertyApiName: "artifactId",
+  description: "A S-form specification artifact validated through the Kotoba pipeline.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    artifactId: str(),
-    specVersion: str(),
-    isValid: bool(),
-    lastValidatedAt: ts(),
-    goldenHash: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    validatedAt: ts(),
+    isValidated: bool(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objActorIdentity = defineObject({
-  apiName: "ActorIdentity",
-  displayName: "Actor Identity",
-  pluralDisplayName: "Actor Identitys",
-  description: "A DID-based identity record for an actor in the AWAI human-network plane.",
-  primaryKeyPropertyApiName: "identityId",
-  titlePropertyApiName: "identityId",
+export const objSocialPublication = defineObject({
+  apiName: "SocialPublication",
+  displayName: "Social Publication",
+  pluralDisplayName: "Social Publications",
+  description: "A published artifact within a social cell, governed by bond and cell state.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    identityId: str(),
-    didValue: str(),
-    displayName: str(),
-    registeredAt: ts(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    publishedAt: ts(),
+    coverageScore: dbl(),
+    isPublished: bool(),
+    sourceArtifactId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkBondOriginatesFrom = defineLink({
-  apiName: "bondOriginatesFrom",
+export const objCoverageReport = defineObject({
+  apiName: "CoverageReport",
+  displayName: "Coverage Report",
+  pluralDisplayName: "Coverage Reports",
+  description: "A generated report summarizing bond coverage and cell activity.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    generatedAt: ts(),
+    totalBonds: int(),
+    totalPublications: int(),
+    coverageRatio: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkActorHoldsBond = defineLink({
+  apiName: "actorHoldsBond",
   one: {
     object: objActorIdentity,
     metadata: {
-      apiName: "bondsInitiated",
-      displayName: "bondsInitiated",
-      pluralDisplayName: "bondsInitiated",
+      apiName: "bonds",
+      displayName: "bonds",
+      pluralDisplayName: "bonds",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objKeepingBond,
     metadata: {
-      apiName: "originatingActor",
-      displayName: "originatingActor",
-      pluralDisplayName: "originatingActor",
+      apiName: "holder",
+      displayName: "holder",
+      pluralDisplayName: "holder",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "identityId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkBondGovernsCell = defineLink({
+  apiName: "bondGovernsCell",
+  one: {
+    object: objKeepingBond,
+    metadata: {
+      apiName: "governedCells",
+      displayName: "governedCells",
+      pluralDisplayName: "governedCells",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSocialCell,
+    metadata: {
+      apiName: "governingBond",
+      displayName: "governingBond",
+      pluralDisplayName: "governingBond",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
 });
 
 export const linkCellContainsPublication = defineLink({
@@ -267,22 +346,45 @@ export const linkCellContainsPublication = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "cellId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkReportCoversBonds = defineLink({
-  apiName: "reportCoversBonds",
+export const linkPublicationDerivesFromArtifact = defineLink({
+  apiName: "publicationDerivesFromArtifact",
   one: {
-    object: objCoverageReport,
+    object: objSocialPublication,
     metadata: {
-      apiName: "coveredBonds",
-      displayName: "coveredBonds",
-      pluralDisplayName: "coveredBonds",
+      apiName: "sourceArtifacts",
+      displayName: "sourceArtifacts",
+      pluralDisplayName: "sourceArtifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objKeepingBond,
+    object: objKotobaArtifact,
+    metadata: {
+      apiName: "derivedPublication",
+      displayName: "derivedPublication",
+      pluralDisplayName: "derivedPublication",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkReportCoversCell = defineLink({
+  apiName: "reportCoversCell",
+  one: {
+    object: objCoverageReport,
+    metadata: {
+      apiName: "coveredCells",
+      displayName: "coveredCells",
+      pluralDisplayName: "coveredCells",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSocialCell,
     metadata: {
       apiName: "sourceReport",
       displayName: "sourceReport",
@@ -290,142 +392,66 @@ export const linkReportCoversBonds = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "reportId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkIdentityHoldsBond = defineLink({
-  apiName: "identityHoldsBond",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "mimamoriCovenantKeepingToRepositoryAnchor",
   one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "mimamoriCovenantKeepingGovernedRecords",
+      displayName: "mimamoriCovenantKeepingGovernedRecords",
+      pluralDisplayName: "mimamoriCovenantKeepingGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objActorIdentity,
     metadata: {
-      apiName: "bondsHeld",
-      displayName: "bondsHeld",
-      pluralDisplayName: "bondsHeld",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objKeepingBond,
-    metadata: {
-      apiName: "boundActor",
-      displayName: "boundActor",
-      pluralDisplayName: "boundActor",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "identityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkArtifactValidatesCell = defineLink({
-  apiName: "artifactValidatesCell",
+export const linkToCanonicalParent = defineLink({
+  apiName: "mimamoriCovenantKeepingToCanonicalParent",
   one: {
-    object: objKotobaArtifact,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "validatedCells",
-      displayName: "validatedCells",
-      pluralDisplayName: "validatedCells",
+      apiName: "mimamoriCovenantKeepingDomainItems",
+      displayName: "mimamoriCovenantKeepingDomainItems",
+      pluralDisplayName: "mimamoriCovenantKeepingDomainItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSocialCell,
+    object: objActorIdentity,
     metadata: {
-      apiName: "sourceArtifact",
-      displayName: "sourceArtifact",
-      pluralDisplayName: "sourceArtifact",
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "artifactId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionEstablishKeepingBond = defineCreateObjectAction({
   objectType: objKeepingBond,
   apiName: "establish-keeping-bond",
   displayName: "Establish Keeping Bond",
-  description: "Create a new consent-bound keeping bond between two actors, requiring explicit consent token.",
+  description: "Creates a new consent-bound keeping bond between two actor identities, recording the consent digest and establishing the bond state as active.",
   status: "active",
   parameterConfiguration: {
-    bondId: reqStr(),
-    originActorId: reqStr(),
-    targetActorId: reqStr(),
-    consentToken: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionTransitionCellState = defineCreateObjectAction({
-  objectType: objSocialCell,
-  apiName: "transition-cell-state",
-  displayName: "Transition Cell State",
-  description: "Advance or revert the state machine of a social cell according to governance rules.",
-  status: "active",
-  parameterConfiguration: {
-    cellId: reqStr(),
-    cellState: reqStr(),
-    memberCount: reqInt(),
-    governanceMode: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPublishToCell = defineCreateObjectAction({
-  objectType: objSocialPublication,
-  apiName: "publish-to-cell",
-  displayName: "Publish to Cell",
-  description: "Publish a new artifact into a social cell, subject to covenant and visibility rules.",
-  status: "active",
-  parameterConfiguration: {
-    publicationId: reqStr(),
-    cellId: reqStr(),
-    authorActorId: reqStr(),
-    contentHash: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionGenerateCoverageReport = defineCreateObjectAction({
-  objectType: objCoverageReport,
-  apiName: "generate-coverage-report",
-  displayName: "Generate Coverage Report",
-  description: "Produce a snapshot report of covenant coverage across the actor network.",
-  status: "active",
-  parameterConfiguration: {
-    reportId: reqStr(),
-    generatedAt: reqTs(),
-    totalBonds: reqInt(),
-    coverageRatio: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionValidateKotobaArtifact = defineCreateObjectAction({
-  objectType: objKotobaArtifact,
-  apiName: "validate-kotoba-artifact",
-  displayName: "Validate Kotoba Artifact",
-  description: "Run ontology parity checks and golden-file validation against an S-form artifact.",
-  status: "active",
-  parameterConfiguration: {
-    artifactId: reqStr(),
-    specVersion: reqStr(),
-    isValid: reqBool(),
-    lastValidatedAt: reqTs(),
+    entityId: reqStr(),
+    bondState: reqStr(),
+    consentDigest: reqStr(),
+    establishedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -438,13 +464,89 @@ export const actionRevokeKeepingBond = defineCreateObjectAction({
   objectType: objKeepingBond,
   apiName: "revoke-keeping-bond",
   displayName: "Revoke Keeping Bond",
-  description: "Deactivate an active keeping bond, preserving the consent record for audit.",
+  description: "Transitions an active keeping bond to revoked state, recording the revocation timestamp and updating egress posture.",
   status: "active",
   parameterConfiguration: {
-    bondId: reqStr(),
-    originActorId: reqStr(),
-    targetActorId: reqStr(),
-    consentToken: reqStr(),
+    entityId: reqStr(),
+    bondState: reqStr(),
+    consentDigest: reqStr(),
+    establishedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionTransitionCellState = defineCreateObjectAction({
+  objectType: objSocialCell,
+  apiName: "transition-cell-state",
+  displayName: "Transition Cell State",
+  description: "Advances a social cell through its state machine (idle → active → sealed → archived), enforcing valid transition paths.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    cellState: reqStr(),
+    memberCount: reqInt(),
+    lastTransitionAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionValidateKotobaArtifact = defineCreateObjectAction({
+  objectType: objKotobaArtifact,
+  apiName: "validate-kotoba-artifact",
+  displayName: "Validate Kotoba Artifact",
+  description: "Runs the Kotoba S-form validation pipeline on an artifact, computing the validation digest and setting the validated flag.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    validatedAt: reqTs(),
+    isValidated: reqBool(),
+    statusLabel: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionGenerateCoverageReport = defineCreateObjectAction({
+  objectType: objCoverageReport,
+  apiName: "generate-coverage-report",
+  displayName: "Generate Coverage Report",
+  description: "Aggregates active bonds and publications across social cells to produce a coverage report with ratio and totals.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    generatedAt: reqTs(),
+    totalBonds: reqInt(),
+    totalPublications: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPublishToCell = defineCreateObjectAction({
+  objectType: objSocialPublication,
+  apiName: "publish-to-cell",
+  displayName: "Publish to Cell",
+  description: "Publishes a validated KotobaArtifact into a social cell, creating a SocialPublication record gated by bond and cell state.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    publishedAt: reqTs(),
+    coverageScore: reqDbl(),
+    isPublished: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

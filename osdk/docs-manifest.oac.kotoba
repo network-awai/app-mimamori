@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for network-awai/app-mimamori
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.mimamoricovenantkeeping.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-mimamori")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 5203)
+    (:md/sha256 "d267297b73415214312e5730a928d0b07a768c11bb576efbcb4b4ad54824308a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 470)
+    (:md/sha256 "95d286114f368eee15a2ad1f8efc45719a4013ab4e0f51a5cbc72a236cdfada0"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "wasm/README.md")
+    (:md/role :readme)
+    (:md/bytes 1364)
+    (:md/sha256 "6aaff0a3b41e35cf9aa102aa056d1afe9094571f2c9ef04224db25573134468b"))
+
+)

@@ -1,8 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { KeepingBond } from './KeepingBond.js';
 import type { SocialPublication } from './SocialPublication.js';
-import type { KotobaArtifact } from './KotobaArtifact.js';
+import type { CoverageReport } from './CoverageReport.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,38 +19,34 @@ import type {
 
 export namespace SocialCell {
   export type PropertyKeys =
-    | 'artifactId'
-    | 'cellId'
+    | 'canonicalTargetId'
     | 'cellState'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'governanceMode'
     | 'governanceStatus'
-    | 'isPublic'
-    | 'lastTransition'
+    | 'isSealed'
+    | 'lastTransitionAt'
     | 'memberCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly governingBond: $SingleLinkAccessor<KeepingBond>;
     readonly publications: SocialPublication.ObjectSet;
-    readonly sourceArtifact: $SingleLinkAccessor<KotobaArtifact>;
+    readonly sourceReport: $SingleLinkAccessor<CoverageReport>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly artifactId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CellId'
-     */
-    readonly cellId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,15 +68,15 @@ export namespace SocialCell {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'EntityId'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'GovernanceMode'
+     *   display name: 'ExecutionMode'
      */
-    readonly governanceMode: $PropType['string'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,21 +86,33 @@ export namespace SocialCell {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublic'
+     *   display name: 'IsSealed'
      */
-    readonly isPublic: $PropType['boolean'] | undefined;
+    readonly isSealed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastTransition'
+     *   display name: 'LastTransitionAt'
      */
-    readonly lastTransition: $PropType['timestamp'] | undefined;
+    readonly lastTransitionAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'MemberCount'
      */
     readonly memberCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +146,16 @@ export interface SocialCell extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SocialCell';
-  primaryKeyApiName: 'cellId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SocialCell.ObjectSet;
     props: SocialCell.Props;
     linksType: SocialCell.Links;
     strictProps: SocialCell.StrictProps;
-    requiredProps: 'cellId';
+    requiredProps: 'entityId';
     apiName: 'SocialCell';
-    description: 'A governed unit of social interaction with its own state machine and covenant boundaries.';
+    description: 'A bounded social unit with a state machine governing publication lifecycle.';
     displayName: 'Social Cell';
     icon: {
       type: 'blueprint';
@@ -155,31 +164,26 @@ export interface SocialCell extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      governingBond: $ObjectMetadata.Link<KeepingBond, false>;
       publications: $ObjectMetadata.Link<SocialPublication, true>;
-      sourceArtifact: $ObjectMetadata.Link<KotobaArtifact, false>;
+      sourceReport: $ObjectMetadata.Link<CoverageReport, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'cellId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactId'
+       *   display name: 'CanonicalTargetId'
        */
-      artifactId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CellId'
-       */
-      cellId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,15 +205,15 @@ export interface SocialCell extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'EntityId'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GovernanceMode'
+       *   display name: 'ExecutionMode'
        */
-      governanceMode: $PropertyDef<'string', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,21 +223,33 @@ export interface SocialCell extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublic'
+       *   display name: 'IsSealed'
        */
-      isPublic: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isSealed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastTransition'
+       *   display name: 'LastTransitionAt'
        */
-      lastTransition: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastTransitionAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'MemberCount'
        */
       memberCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +265,7 @@ export interface SocialCell extends $ObjectTypeDefinition {
     };
     rid: 'ri.SocialCell';
     status: 'ACTIVE';
-    titleProperty: 'cellId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +275,7 @@ export const SocialCell = {
   type: 'object',
   apiName: 'SocialCell',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'cellId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SocialCell',
