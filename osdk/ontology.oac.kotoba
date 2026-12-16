@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-mimamori")
   (:iri-base "https://itonami.cloud/ns/mimamori-covenant-keeping#")
-
-  (class :mimamori-covenant-keeping/KeepingBond
-    (:extends [:kotoba/Resource])
-    (:implements [:mimamori-covenant-keeping/DomainGovernedArtifact])
-    (:primary-key :mimamori-covenant-keeping/bondId)
-    (:required [:mimamori-covenant-keeping/bondId :mimamori-covenant-keeping/originActorId :mimamori-covenant-keeping/targetActorId :mimamori-covenant-keeping/consentToken :mimamori-covenant-keeping/covenantScope :mimamori-covenant-keeping/isActive :mimamori-covenant-keeping/identityId :mimamori-covenant-keeping/reportId])
-    (:invariant "No KeepingBond may contain scoring or surveillance properties; consent must be explicit and revocable")
-    (:meaning "Constitutional guard preventing surveillance, denunciation, or scoring within any bond lifecycle"))
-
-  (class :mimamori-covenant-keeping/SocialCell
-    (:extends [:kotoba/Resource])
-    (:implements [:mimamori-covenant-keeping/DomainGovernedArtifact])
-    (:primary-key :mimamori-covenant-keeping/cellId)
-    (:required [:mimamori-covenant-keeping/cellId :mimamori-covenant-keeping/cellState :mimamori-covenant-keeping/memberCount :mimamori-covenant-keeping/governanceMode :mimamori-covenant-keeping/lastTransition :mimamori-covenant-keeping/isPublic :mimamori-covenant-keeping/artifactId])
-    (:invariant "SocialCell.cellState must only transition along edges defined in the cell state machine; no retroactive state jumps")
-    (:meaning "Governs valid state transitions within a SocialCell"))
-
-  (class :mimamori-covenant-keeping/SocialPublication
-    (:extends [:kotoba/Resource])
-    (:implements [:mimamori-covenant-keeping/DomainGovernedArtifact])
-    (:primary-key :mimamori-covenant-keeping/publicationId)
-    (:required [:mimamori-covenant-keeping/publicationId :mimamori-covenant-keeping/cellId :mimamori-covenant-keeping/authorActorId :mimamori-covenant-keeping/contentHash :mimamori-covenant-keeping/publishedAt :mimamori-covenant-keeping/visibilityLevel])
-    (:invariant "SocialPublication.visibilityLevel must not exceed the covenantScope of any active KeepingBond linking author to audience")
-    (:meaning "Enforces that all SocialPublication visibility is derived from active KeepingBond scope"))
-
-  (class :mimamori-covenant-keeping/CoverageReport
-    (:extends [:kotoba/Resource])
-    (:implements [:mimamori-covenant-keeping/DomainGovernedArtifact])
-    (:primary-key :mimamori-covenant-keeping/reportId)
-    (:required [:mimamori-covenant-keeping/reportId :mimamori-covenant-keeping/generatedAt :mimamori-covenant-keeping/totalBonds :mimamori-covenant-keeping/coverageRatio :mimamori-covenant-keeping/actorCount])
-    (:invariant "ActorIdentity.didValue must resolve to a valid .well-known/did.json document; isVerified must be false until resolution succeeds")
-    (:meaning "Binds ActorIdentity to a verifiable DID document"))
-
-  (class :mimamori-covenant-keeping/KotobaArtifact
-    (:extends [:kotoba/Resource])
-    (:implements [:mimamori-covenant-keeping/DomainGovernedArtifact])
-    (:primary-key :mimamori-covenant-keeping/artifactId)
-    (:required [:mimamori-covenant-keeping/artifactId :mimamori-covenant-keeping/specVersion :mimamori-covenant-keeping/isValid :mimamori-covenant-keeping/lastValidatedAt :mimamori-covenant-keeping/goldenHash])
-    (:invariant "KotobaArtifact.specVersion must match the current ontology schema version; isValid must be false if parity check fails")
-    (:meaning "Ensures KotobaArtifact specs remain in parity with the ontology schema"))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :mimamori-covenant-keeping/ActorIdentity
     (:extends [:kotoba/Resource])
-    (:implements [:mimamori-covenant-keeping/DomainGovernedArtifact])
-    (:primary-key :mimamori-covenant-keeping/identityId)
-    (:required [:mimamori-covenant-keeping/identityId :mimamori-covenant-keeping/didValue :mimamori-covenant-keeping/displayName :mimamori-covenant-keeping/registeredAt :mimamori-covenant-keeping/isVerified])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A DID-based identity record for an actor in the AWAI human-network plane."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mimamori-covenant-keeping/entityId)
+    (:required [:mimamori-covenant-keeping/entityId :mimamori-covenant-keeping/displayName :mimamori-covenant-keeping/registrationTimestamp :mimamori-covenant-keeping/isResident :mimamori-covenant-keeping/trustLevel])
+    (:invariant "No KeepingBond may be established or maintained if it enables unilateral observation, scoring, or denunciation of bound actors.")
+    (:meaning "Constitutional guard preventing surveillance, denunciation, or scoring within any bond."))
 
-  (relation :mimamori-covenant-keeping/bondOriginatesFrom
+  (class :mimamori-covenant-keeping/KeepingBond
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mimamori-covenant-keeping/entityId)
+    (:required [:mimamori-covenant-keeping/entityId :mimamori-covenant-keeping/bondState :mimamori-covenant-keeping/consentDigest :mimamori-covenant-keeping/establishedAt :mimamori-covenant-keeping/revokedAt :mimamori-covenant-keeping/isEgressPermitted])
+    (:invariant "A KeepingBond must carry a valid consentDigest that matches the consent artifact; bonds without valid consent are rejected at establishment.")
+    (:meaning "Ensures every bond is cryptographically bound to explicit consent."))
+
+  (class :mimamori-covenant-keeping/SocialCell
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mimamori-covenant-keeping/entityId)
+    (:required [:mimamori-covenant-keeping/entityId :mimamori-covenant-keeping/cellState :mimamori-covenant-keeping/memberCount :mimamori-covenant-keeping/lastTransitionAt :mimamori-covenant-keeping/isSealed])
+    (:invariant "SocialCell transitions must follow the path idle→active→sealed→archived; no backward or skip transitions are permitted.")
+    (:meaning "Governs the lifecycle of a SocialCell through defined transitions."))
+
+  (class :mimamori-covenant-keeping/KotobaArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mimamori-covenant-keeping/entityId)
+    (:required [:mimamori-covenant-keeping/entityId :mimamori-covenant-keeping/validatedAt :mimamori-covenant-keeping/isValidated :mimamori-covenant-keeping/statusLabel])
+    (:invariant "A SocialPublication cannot be created from a KotobaArtifact where isValidated is false or validationDigest is absent.")
+    (:meaning "Enforces that only validated KotobaArtifacts may be published."))
+
+  (class :mimamori-covenant-keeping/SocialPublication
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mimamori-covenant-keeping/entityId)
+    (:required [:mimamori-covenant-keeping/entityId :mimamori-covenant-keeping/publishedAt :mimamori-covenant-keeping/coverageScore :mimamori-covenant-keeping/isPublished :mimamori-covenant-keeping/sourceArtifactId])
+    (:invariant "Egress is permitted only when the governing KeepingBond has isEgressPermitted set to true and the actor is not in a sealed cell.")
+    (:meaning "Controls whether data may leave the network plane boundary."))
+
+  (class :mimamori-covenant-keeping/CoverageReport
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mimamori-covenant-keeping/entityId)
+    (:required [:mimamori-covenant-keeping/entityId :mimamori-covenant-keeping/generatedAt :mimamori-covenant-keeping/totalBonds :mimamori-covenant-keeping/totalPublications :mimamori-covenant-keeping/coverageRatio])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A generated report summarizing bond coverage and cell activity."))
+
+  (relation :mimamori-covenant-keeping/actorHoldsBond
     (:from :mimamori-covenant-keeping/ActorIdentity)
     (:to :mimamori-covenant-keeping/KeepingBond)
-    (:foreign-key :mimamori-covenant-keeping/identityId))
+    (:foreign-key :mimamori-covenant-keeping/entityId))
+
+  (relation :mimamori-covenant-keeping/bondGovernsCell
+    (:from :mimamori-covenant-keeping/KeepingBond)
+    (:to :mimamori-covenant-keeping/SocialCell)
+    (:foreign-key :mimamori-covenant-keeping/entityId))
 
   (relation :mimamori-covenant-keeping/cellContainsPublication
     (:from :mimamori-covenant-keeping/SocialCell)
     (:to :mimamori-covenant-keeping/SocialPublication)
-    (:foreign-key :mimamori-covenant-keeping/cellId))
+    (:foreign-key :mimamori-covenant-keeping/entityId))
 
-  (relation :mimamori-covenant-keeping/reportCoversBonds
+  (relation :mimamori-covenant-keeping/publicationDerivesFromArtifact
+    (:from :mimamori-covenant-keeping/SocialPublication)
+    (:to :mimamori-covenant-keeping/KotobaArtifact)
+    (:foreign-key :mimamori-covenant-keeping/entityId))
+
+  (relation :mimamori-covenant-keeping/reportCoversCell
     (:from :mimamori-covenant-keeping/CoverageReport)
-    (:to :mimamori-covenant-keeping/KeepingBond)
-    (:foreign-key :mimamori-covenant-keeping/reportId))
-
-  (relation :mimamori-covenant-keeping/identityHoldsBond
-    (:from :mimamori-covenant-keeping/ActorIdentity)
-    (:to :mimamori-covenant-keeping/KeepingBond)
-    (:foreign-key :mimamori-covenant-keeping/identityId))
-
-  (relation :mimamori-covenant-keeping/artifactValidatesCell
-    (:from :mimamori-covenant-keeping/KotobaArtifact)
     (:to :mimamori-covenant-keeping/SocialCell)
-    (:foreign-key :mimamori-covenant-keeping/artifactId))
+    (:foreign-key :mimamori-covenant-keeping/entityId))
+
+  (cross-relation :mimamori-covenant-keeping/mimamoriCovenantKeepingToRepositoryAnchor
+    (:from :mimamori-covenant-keeping/ActorIdentity)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :mimamori-covenant-keeping/repositoryAnchorId))
+
+  (cross-relation :mimamori-covenant-keeping/mimamoriCovenantKeepingToCanonicalParent
+    (:from :mimamori-covenant-keeping/ActorIdentity)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :mimamori-covenant-keeping/canonicalTargetId))
 
   (action :mimamori-covenant-keeping/establish-keeping-bond
     (:target :mimamori-covenant-keeping/KeepingBond)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a new consent-bound keeping bond between two actors, requiring explicit consent token."))
-
-  (action :mimamori-covenant-keeping/transition-cell-state
-    (:target :mimamori-covenant-keeping/SocialCell)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Advance or revert the state machine of a social cell according to governance rules."))
-
-  (action :mimamori-covenant-keeping/publish-to-cell
-    (:target :mimamori-covenant-keeping/SocialPublication)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Publish a new artifact into a social cell, subject to covenant and visibility rules."))
-
-  (action :mimamori-covenant-keeping/generate-coverage-report
-    (:target :mimamori-covenant-keeping/CoverageReport)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Produce a snapshot report of covenant coverage across the actor network."))
-
-  (action :mimamori-covenant-keeping/validate-kotoba-artifact
-    (:target :mimamori-covenant-keeping/KotobaArtifact)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Run ontology parity checks and golden-file validation against an S-form artifact."))
+    (:meaning "Creates a new consent-bound keeping bond between two actor identities, recording the consent digest and establishing the bond state as active."))
 
   (action :mimamori-covenant-keeping/revoke-keeping-bond
     (:target :mimamori-covenant-keeping/KeepingBond)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Deactivate an active keeping bond, preserving the consent record for audit."))
+    (:meaning "Transitions an active keeping bond to revoked state, recording the revocation timestamp and updating egress posture."))
+
+  (action :mimamori-covenant-keeping/transition-cell-state
+    (:target :mimamori-covenant-keeping/SocialCell)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Advances a social cell through its state machine (idle → active → sealed → archived), enforcing valid transition paths."))
+
+  (action :mimamori-covenant-keeping/validate-kotoba-artifact
+    (:target :mimamori-covenant-keeping/KotobaArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the Kotoba S-form validation pipeline on an artifact, computing the validation digest and setting the validated flag."))
+
+  (action :mimamori-covenant-keeping/generate-coverage-report
+    (:target :mimamori-covenant-keeping/CoverageReport)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Aggregates active bonds and publications across social cells to produce a coverage report with ratio and totals."))
+
+  (action :mimamori-covenant-keeping/publish-to-cell
+    (:target :mimamori-covenant-keeping/SocialPublication)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publishes a validated KotobaArtifact into a social cell, creating a SocialPublication record gated by bond and cell state."))
 
 )

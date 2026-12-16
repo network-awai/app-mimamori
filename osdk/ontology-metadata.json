@@ -2,7 +2,7 @@
   "actionTypes": {
     "establish-keeping-bond": {
       "apiName": "establish-keeping-bond",
-      "description": "Create a new consent-bound keeping bond between two actors, requiring explicit consent token.",
+      "description": "Creates a new consent-bound keeping bond between two actor identities, recording the consent digest and establishing the bond state as active.",
       "displayName": "Establish Keeping Bond",
       "operations": [
         {
@@ -11,31 +11,31 @@
         }
       ],
       "parameters": {
-        "bondId": {
+        "bondState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BondId",
+          "displayName": "BondState",
           "required": true,
           "typeClasses": []
         },
-        "consentToken": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ConsentToken",
-          "required": true,
-          "typeClasses": []
-        },
-        "covenantScope": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CovenantScope",
+          "displayName": "CanonicalTargetId",
           "required": false,
+          "typeClasses": []
+        },
+        "consentDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ConsentDigest",
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -53,6 +53,24 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "establishedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EstablishedAt",
           "required": true,
           "typeClasses": []
         },
@@ -118,49 +136,40 @@
             }
           }
         },
-        "identityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "IdentityId",
-          "required": false,
-          "typeClasses": []
-        },
-        "isActive": {
+        "isEgressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "IsEgressPermitted",
           "required": false,
           "typeClasses": []
         },
-        "originActorId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OriginActorId",
-          "required": true,
-          "typeClasses": []
-        },
-        "reportId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ReportId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "targetActorId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TargetActorId",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "revokedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RevokedAt",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -187,7 +196,7 @@
     },
     "generate-coverage-report": {
       "apiName": "generate-coverage-report",
-      "description": "Produce a snapshot report of covenant coverage across the actor network.",
+      "description": "Aggregates active bonds and publications across social cells to produce a coverage report with ratio and totals.",
       "displayName": "Generate Coverage Report",
       "operations": [
         {
@@ -196,12 +205,12 @@
         }
       ],
       "parameters": {
-        "actorCount": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ActorCount",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -211,7 +220,7 @@
           },
           "description": "",
           "displayName": "CoverageRatio",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -229,6 +238,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -303,13 +321,22 @@
             }
           }
         },
-        "reportId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReportId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "totalBonds": {
@@ -318,6 +345,15 @@
           },
           "description": "",
           "displayName": "TotalBonds",
+          "required": true,
+          "typeClasses": []
+        },
+        "totalPublications": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TotalPublications",
           "required": true,
           "typeClasses": []
         },
@@ -345,7 +381,7 @@
     },
     "publish-to-cell": {
       "apiName": "publish-to-cell",
-      "description": "Publish a new artifact into a social cell, subject to covenant and visibility rules.",
+      "description": "Publishes a validated KotobaArtifact into a social cell, creating a SocialPublication record gated by bond and cell state.",
       "displayName": "Publish to Cell",
       "operations": [
         {
@@ -354,30 +390,21 @@
         }
       ],
       "parameters": {
-        "authorActorId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AuthorActorId",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
-        "cellId": {
+        "coverageScore": {
           "dataType": {
-            "type": "string"
+            "type": "double"
           },
           "description": "",
-          "displayName": "CellId",
-          "required": true,
-          "typeClasses": []
-        },
-        "contentHash": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ContentHash",
+          "displayName": "CoverageScore",
           "required": true,
           "typeClasses": []
         },
@@ -396,6 +423,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -461,13 +497,22 @@
             }
           }
         },
-        "publicationId": {
+        "isPublished": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsPublished",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PublicationId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "publishedAt": {
@@ -476,6 +521,24 @@
           },
           "description": "",
           "displayName": "PublishedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceArtifactId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceArtifactId",
           "required": false,
           "typeClasses": []
         },
@@ -496,15 +559,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "visibilityLevel": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "VisibilityLevel",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.publish-to-cell",
@@ -512,7 +566,7 @@
     },
     "revoke-keeping-bond": {
       "apiName": "revoke-keeping-bond",
-      "description": "Deactivate an active keeping bond, preserving the consent record for audit.",
+      "description": "Transitions an active keeping bond to revoked state, recording the revocation timestamp and updating egress posture.",
       "displayName": "Revoke Keeping Bond",
       "operations": [
         {
@@ -521,31 +575,31 @@
         }
       ],
       "parameters": {
-        "bondId": {
+        "bondState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BondId",
+          "displayName": "BondState",
           "required": true,
           "typeClasses": []
         },
-        "consentToken": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ConsentToken",
-          "required": true,
-          "typeClasses": []
-        },
-        "covenantScope": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CovenantScope",
+          "displayName": "CanonicalTargetId",
           "required": false,
+          "typeClasses": []
+        },
+        "consentDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ConsentDigest",
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -563,6 +617,24 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "establishedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EstablishedAt",
           "required": true,
           "typeClasses": []
         },
@@ -628,49 +700,40 @@
             }
           }
         },
-        "identityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "IdentityId",
-          "required": false,
-          "typeClasses": []
-        },
-        "isActive": {
+        "isEgressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "IsEgressPermitted",
           "required": false,
           "typeClasses": []
         },
-        "originActorId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OriginActorId",
-          "required": true,
-          "typeClasses": []
-        },
-        "reportId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ReportId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "targetActorId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TargetActorId",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "revokedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RevokedAt",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -697,7 +760,7 @@
     },
     "transition-cell-state": {
       "apiName": "transition-cell-state",
-      "description": "Advance or revert the state machine of a social cell according to governance rules.",
+      "description": "Advances a social cell through its state machine (idle → active → sealed → archived), enforcing valid transition paths.",
       "displayName": "Transition Cell State",
       "operations": [
         {
@@ -706,22 +769,13 @@
         }
       ],
       "parameters": {
-        "artifactId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ArtifactId",
+          "displayName": "CanonicalTargetId",
           "required": false,
-          "typeClasses": []
-        },
-        "cellId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CellId",
-          "required": true,
           "typeClasses": []
         },
         "cellState": {
@@ -751,6 +805,15 @@
           "required": true,
           "typeClasses": []
         },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
         "executionMode": {
           "dataType": {
             "type": "string"
@@ -777,15 +840,6 @@
               }
             }
           }
-        },
-        "governanceMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceMode",
-          "required": true,
-          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -822,22 +876,22 @@
             }
           }
         },
-        "isPublic": {
+        "isSealed": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPublic",
+          "displayName": "IsSealed",
           "required": false,
           "typeClasses": []
         },
-        "lastTransition": {
+        "lastTransitionAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastTransition",
-          "required": false,
+          "displayName": "LastTransitionAt",
+          "required": true,
           "typeClasses": []
         },
         "memberCount": {
@@ -847,6 +901,24 @@
           "description": "",
           "displayName": "MemberCount",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -873,7 +945,7 @@
     },
     "validate-kotoba-artifact": {
       "apiName": "validate-kotoba-artifact",
-      "description": "Run ontology parity checks and golden-file validation against an S-form artifact.",
+      "description": "Runs the Kotoba S-form validation pipeline on an artifact, computing the validation digest and setting the validated flag.",
       "displayName": "Validate Kotoba Artifact",
       "operations": [
         {
@@ -882,13 +954,13 @@
         }
       ],
       "parameters": {
-        "artifactId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ArtifactId",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -906,6 +978,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -935,15 +1016,6 @@
               }
             }
           }
-        },
-        "goldenHash": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GoldenHash",
-          "required": false,
-          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -980,30 +1052,39 @@
             }
           }
         },
-        "isValid": {
+        "isValidated": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsValid",
+          "displayName": "IsValidated",
           "required": true,
           "typeClasses": []
         },
-        "lastValidatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastValidatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "specVersion": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SpecVersion",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "statusLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StatusLabel",
           "required": true,
           "typeClasses": []
         },
@@ -1014,6 +1095,15 @@
           "description": "",
           "displayName": "UpdatedAt",
           "required": false,
+          "typeClasses": []
+        },
+        "validatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ValidatedAt",
+          "required": true,
           "typeClasses": []
         },
         "validationDigest": {
@@ -1032,117 +1122,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-mimamori under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ActorIdentity": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1151,19 +1233,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "bondsInitiated",
+          "apiName": "bonds",
           "cardinality": "MANY",
-          "displayName": "bondsInitiated",
-          "linkTypeRid": "ri.ActorIdentity.bond-originates-from.KeepingBond",
+          "displayName": "bonds",
+          "linkTypeRid": "ri.ActorIdentity.actor-holds-bond.KeepingBond",
           "objectTypeApiName": "KeepingBond",
           "status": "ACTIVE"
         },
         {
-          "apiName": "bondsHeld",
-          "cardinality": "MANY",
-          "displayName": "bondsHeld",
-          "linkTypeRid": "ri.ActorIdentity.identity-holds-bond.KeepingBond",
-          "objectTypeApiName": "KeepingBond",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.mimamori-covenant-keeping-to-repository-anchor.ActorIdentity",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.mimamori-covenant-keeping-to-canonical-parent.ActorIdentity",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1171,7 +1263,7 @@
         "aliases": [],
         "apiName": "ActorIdentity",
         "datasources": [],
-        "description": "A DID-based identity record for an actor in the AWAI human-network plane.",
+        "description": "A registered social actor within the AWAI network plane, bound by manifest.edn contract.",
         "displayName": "Actor Identity",
         "icon": {
           "color": "#2D72D2",
@@ -1179,26 +1271,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "identityId",
+        "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.ActorIdentity.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ActorIdentity.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "didValue": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DidValue",
-            "rid": "ri.ActorIdentity.didValue",
+            "displayName": "CreatedAt",
+            "rid": "ri.ActorIdentity.createdAt",
             "status": {
               "type": "active"
             },
@@ -1229,6 +1321,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ActorIdentity.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1253,36 +1357,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "identityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "IdentityId",
-            "rid": "ri.ActorIdentity.identityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isVerified": {
+          "isResident": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsVerified",
-            "rid": "ri.ActorIdentity.isVerified",
+            "displayName": "IsResident",
+            "rid": "ri.ActorIdentity.isResident",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registeredAt": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ActorIdentity.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RegisteredAt",
-            "rid": "ri.ActorIdentity.registeredAt",
+            "displayName": "RegistrationTimestamp",
+            "rid": "ri.ActorIdentity.registrationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ActorIdentity.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "trustLevel": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TrustLevel",
+            "rid": "ri.ActorIdentity.trustLevel",
             "status": {
               "type": "active"
             },
@@ -1316,14 +1444,14 @@
         },
         "rid": "ri.ActorIdentity",
         "status": "ACTIVE",
-        "titleProperty": "identityId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "CoverageReport": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1332,11 +1460,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "coveredBonds",
+          "apiName": "coveredCells",
           "cardinality": "MANY",
-          "displayName": "coveredBonds",
-          "linkTypeRid": "ri.CoverageReport.report-covers-bonds.KeepingBond",
-          "objectTypeApiName": "KeepingBond",
+          "displayName": "coveredCells",
+          "linkTypeRid": "ri.CoverageReport.report-covers-cell.SocialCell",
+          "objectTypeApiName": "SocialCell",
           "status": "ACTIVE"
         }
       ],
@@ -1344,7 +1472,7 @@
         "aliases": [],
         "apiName": "CoverageReport",
         "datasources": [],
-        "description": "A generated report summarizing covenant coverage across the actor network.",
+        "description": "A generated report summarizing bond coverage and cell activity.",
         "displayName": "Coverage Report",
         "icon": {
           "color": "#2D72D2",
@@ -1352,14 +1480,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "reportId",
+        "primaryKey": "entityId",
         "properties": {
-          "actorCount": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ActorCount",
-            "rid": "ri.CoverageReport.actorCount",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CoverageReport.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1402,6 +1530,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.CoverageReport.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1438,12 +1578,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reportId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReportId",
-            "rid": "ri.CoverageReport.reportId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CoverageReport.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CoverageReport.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1456,6 +1608,18 @@
             },
             "displayName": "TotalBonds",
             "rid": "ri.CoverageReport.totalBonds",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalPublications": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TotalPublications",
+            "rid": "ri.CoverageReport.totalPublications",
             "status": {
               "type": "active"
             },
@@ -1489,14 +1653,14 @@
         },
         "rid": "ri.CoverageReport",
         "status": "ACTIVE",
-        "titleProperty": "reportId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "KeepingBond": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1505,30 +1669,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "originatingActor",
+          "apiName": "holder",
           "cardinality": "ONE",
-          "displayName": "originatingActor",
-          "foreignKeyPropertyApiName": "identityId",
-          "linkTypeRid": "ri.ActorIdentity.bond-originates-from.KeepingBond",
+          "displayName": "holder",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ActorIdentity.actor-holds-bond.KeepingBond",
           "objectTypeApiName": "ActorIdentity",
           "status": "ACTIVE"
         },
         {
-          "apiName": "sourceReport",
-          "cardinality": "ONE",
-          "displayName": "sourceReport",
-          "foreignKeyPropertyApiName": "reportId",
-          "linkTypeRid": "ri.CoverageReport.report-covers-bonds.KeepingBond",
-          "objectTypeApiName": "CoverageReport",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "boundActor",
-          "cardinality": "ONE",
-          "displayName": "boundActor",
-          "foreignKeyPropertyApiName": "identityId",
-          "linkTypeRid": "ri.ActorIdentity.identity-holds-bond.KeepingBond",
-          "objectTypeApiName": "ActorIdentity",
+          "apiName": "governedCells",
+          "cardinality": "MANY",
+          "displayName": "governedCells",
+          "linkTypeRid": "ri.KeepingBond.bond-governs-cell.SocialCell",
+          "objectTypeApiName": "SocialCell",
           "status": "ACTIVE"
         }
       ],
@@ -1536,7 +1690,7 @@
         "aliases": [],
         "apiName": "KeepingBond",
         "datasources": [],
-        "description": "An explicit, consent-bound bond of watchful care between actors, without surveillance or scoring.",
+        "description": "An explicit, consent-bound covenant between actors that enables mutual observation without surveillance.",
         "displayName": "Keeping Bond",
         "icon": {
           "color": "#2D72D2",
@@ -1544,38 +1698,38 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "bondId",
+        "primaryKey": "entityId",
         "properties": {
-          "bondId": {
+          "bondState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BondId",
-            "rid": "ri.KeepingBond.bondId",
+            "displayName": "BondState",
+            "rid": "ri.KeepingBond.bondState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "consentToken": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ConsentToken",
-            "rid": "ri.KeepingBond.consentToken",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KeepingBond.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "covenantScope": {
+          "consentDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CovenantScope",
-            "rid": "ri.KeepingBond.covenantScope",
+            "displayName": "ConsentDigest",
+            "rid": "ri.KeepingBond.consentDigest",
             "status": {
               "type": "active"
             },
@@ -1606,6 +1760,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.KeepingBond.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "establishedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EstablishedAt",
+            "rid": "ri.KeepingBond.establishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1630,60 +1808,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "identityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "IdentityId",
-            "rid": "ri.KeepingBond.identityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isActive": {
+          "isEgressPermitted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.KeepingBond.isActive",
+            "displayName": "IsEgressPermitted",
+            "rid": "ri.KeepingBond.isEgressPermitted",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "originActorId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OriginActorId",
-            "rid": "ri.KeepingBond.originActorId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KeepingBond.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reportId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReportId",
-            "rid": "ri.KeepingBond.reportId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KeepingBond.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetActorId": {
+          "revokedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "TargetActorId",
-            "rid": "ri.KeepingBond.targetActorId",
+            "displayName": "RevokedAt",
+            "rid": "ri.KeepingBond.revokedAt",
             "status": {
               "type": "active"
             },
@@ -1717,14 +1883,14 @@
         },
         "rid": "ri.KeepingBond",
         "status": "ACTIVE",
-        "titleProperty": "bondId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "KotobaArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1733,11 +1899,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "validatedCells",
-          "cardinality": "MANY",
-          "displayName": "validatedCells",
-          "linkTypeRid": "ri.KotobaArtifact.artifact-validates-cell.SocialCell",
-          "objectTypeApiName": "SocialCell",
+          "apiName": "derivedPublication",
+          "cardinality": "ONE",
+          "displayName": "derivedPublication",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SocialPublication.publication-derives-from-artifact.KotobaArtifact",
+          "objectTypeApiName": "SocialPublication",
           "status": "ACTIVE"
         }
       ],
@@ -1745,7 +1912,7 @@
         "aliases": [],
         "apiName": "KotobaArtifact",
         "datasources": [],
-        "description": "A S-form specification artifact used for ontology parity and automated validation.",
+        "description": "A S-form specification artifact validated through the Kotoba pipeline.",
         "displayName": "Kotoba Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -1753,14 +1920,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "artifactId",
+        "primaryKey": "entityId",
         "properties": {
-          "artifactId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ArtifactId",
-            "rid": "ri.KotobaArtifact.artifactId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaArtifact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1791,24 +1958,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "executionMode": {
+          "entityId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ExecutionMode",
-            "rid": "ri.KotobaArtifact.executionMode",
+            "displayName": "EntityId",
+            "rid": "ri.KotobaArtifact.entityId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "goldenHash": {
+          "executionMode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GoldenHash",
-            "rid": "ri.KotobaArtifact.goldenHash",
+            "displayName": "ExecutionMode",
+            "rid": "ri.KotobaArtifact.executionMode",
             "status": {
               "type": "active"
             },
@@ -1827,36 +1994,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isValid": {
+          "isValidated": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsValid",
-            "rid": "ri.KotobaArtifact.isValid",
+            "displayName": "IsValidated",
+            "rid": "ri.KotobaArtifact.isValidated",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastValidatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastValidatedAt",
-            "rid": "ri.KotobaArtifact.lastValidatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "specVersion": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SpecVersion",
-            "rid": "ri.KotobaArtifact.specVersion",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaArtifact.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaArtifact.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statusLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StatusLabel",
+            "rid": "ri.KotobaArtifact.statusLabel",
             "status": {
               "type": "active"
             },
@@ -1869,6 +2048,18 @@
             },
             "displayName": "UpdatedAt",
             "rid": "ri.KotobaArtifact.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ValidatedAt",
+            "rid": "ri.KotobaArtifact.validatedAt",
             "status": {
               "type": "active"
             },
@@ -1890,14 +2081,14 @@
         },
         "rid": "ri.KotobaArtifact",
         "status": "ACTIVE",
-        "titleProperty": "artifactId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SocialCell": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1905,6 +2096,15 @@
         }
       },
       "linkTypes": [
+        {
+          "apiName": "governingBond",
+          "cardinality": "ONE",
+          "displayName": "governingBond",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KeepingBond.bond-governs-cell.SocialCell",
+          "objectTypeApiName": "KeepingBond",
+          "status": "ACTIVE"
+        },
         {
           "apiName": "publications",
           "cardinality": "MANY",
@@ -1914,12 +2114,12 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "sourceArtifact",
+          "apiName": "sourceReport",
           "cardinality": "ONE",
-          "displayName": "sourceArtifact",
-          "foreignKeyPropertyApiName": "artifactId",
-          "linkTypeRid": "ri.KotobaArtifact.artifact-validates-cell.SocialCell",
-          "objectTypeApiName": "KotobaArtifact",
+          "displayName": "sourceReport",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CoverageReport.report-covers-cell.SocialCell",
+          "objectTypeApiName": "CoverageReport",
           "status": "ACTIVE"
         }
       ],
@@ -1927,7 +2127,7 @@
         "aliases": [],
         "apiName": "SocialCell",
         "datasources": [],
-        "description": "A governed unit of social interaction with its own state machine and covenant boundaries.",
+        "description": "A bounded social unit with a state machine governing publication lifecycle.",
         "displayName": "Social Cell",
         "icon": {
           "color": "#2D72D2",
@@ -1935,26 +2135,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "cellId",
+        "primaryKey": "entityId",
         "properties": {
-          "artifactId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ArtifactId",
-            "rid": "ri.SocialCell.artifactId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "cellId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CellId",
-            "rid": "ri.SocialCell.cellId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SocialCell.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1997,24 +2185,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "executionMode": {
+          "entityId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ExecutionMode",
-            "rid": "ri.SocialCell.executionMode",
+            "displayName": "EntityId",
+            "rid": "ri.SocialCell.entityId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "governanceMode": {
+          "executionMode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GovernanceMode",
-            "rid": "ri.SocialCell.governanceMode",
+            "displayName": "ExecutionMode",
+            "rid": "ri.SocialCell.executionMode",
             "status": {
               "type": "active"
             },
@@ -2033,24 +2221,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublic": {
+          "isSealed": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPublic",
-            "rid": "ri.SocialCell.isPublic",
+            "displayName": "IsSealed",
+            "rid": "ri.SocialCell.isSealed",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastTransition": {
+          "lastTransitionAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastTransition",
-            "rid": "ri.SocialCell.lastTransition",
+            "displayName": "LastTransitionAt",
+            "rid": "ri.SocialCell.lastTransitionAt",
             "status": {
               "type": "active"
             },
@@ -2063,6 +2251,30 @@
             },
             "displayName": "MemberCount",
             "rid": "ri.SocialCell.memberCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SocialCell.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SocialCell.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2096,14 +2308,14 @@
         },
         "rid": "ri.SocialCell",
         "status": "ACTIVE",
-        "titleProperty": "cellId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SocialPublication": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2115,9 +2327,17 @@
           "apiName": "parentCell",
           "cardinality": "ONE",
           "displayName": "parentCell",
-          "foreignKeyPropertyApiName": "cellId",
+          "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.SocialCell.cell-contains-publication.SocialPublication",
           "objectTypeApiName": "SocialCell",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "sourceArtifacts",
+          "cardinality": "MANY",
+          "displayName": "sourceArtifacts",
+          "linkTypeRid": "ri.SocialPublication.publication-derives-from-artifact.KotobaArtifact",
+          "objectTypeApiName": "KotobaArtifact",
           "status": "ACTIVE"
         }
       ],
@@ -2125,7 +2345,7 @@
         "aliases": [],
         "apiName": "SocialPublication",
         "datasources": [],
-        "description": "A published artifact within a social cell, subject to covenant and state-machine rules.",
+        "description": "A published artifact within a social cell, governed by bond and cell state.",
         "displayName": "Social Publication",
         "icon": {
           "color": "#2D72D2",
@@ -2133,38 +2353,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "publicationId",
+        "primaryKey": "entityId",
         "properties": {
-          "authorActorId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AuthorActorId",
-            "rid": "ri.SocialPublication.authorActorId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SocialPublication.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "cellId": {
+          "coverageScore": {
             "dataType": {
-              "type": "string"
+              "type": "double"
             },
-            "displayName": "CellId",
-            "rid": "ri.SocialPublication.cellId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "contentHash": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ContentHash",
-            "rid": "ri.SocialPublication.contentHash",
+            "displayName": "CoverageScore",
+            "rid": "ri.SocialPublication.coverageScore",
             "status": {
               "type": "active"
             },
@@ -2195,6 +2403,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.SocialPublication.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -2219,12 +2439,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "publicationId": {
+          "isPublished": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsPublished",
+            "rid": "ri.SocialPublication.isPublished",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PublicationId",
-            "rid": "ri.SocialPublication.publicationId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SocialPublication.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -2237,6 +2469,30 @@
             },
             "displayName": "PublishedAt",
             "rid": "ri.SocialPublication.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SocialPublication.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceArtifactId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceArtifactId",
+            "rid": "ri.SocialPublication.sourceArtifactId",
             "status": {
               "type": "active"
             },
@@ -2266,13 +2522,70 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "visibilityLevel": {
+          }
+        },
+        "rid": "ri.SocialPublication",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "mimamoriCovenantKeepingGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "mimamoriCovenantKeepingGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.mimamori-covenant-keeping-to-repository-anchor.ActorIdentity",
+          "objectTypeApiName": "ActorIdentity",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "VisibilityLevel",
-            "rid": "ri.SocialPublication.visibilityLevel",
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
             "status": {
               "type": "active"
             },
@@ -2280,59 +2593,112 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.SocialPublication",
+        "rid": "ri.gov.RepositoryAnchor",
         "status": "ACTIVE",
-        "titleProperty": "publicationId"
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "mimamoriCovenantKeepingDomainItems",
+          "cardinality": "MANY",
+          "displayName": "mimamoriCovenantKeepingDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.mimamori-covenant-keeping-to-canonical-parent.ActorIdentity",
+          "objectTypeApiName": "ActorIdentity",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiAppMimamori",
-    "description": "Governed ontology for consent-bound keeping bonds, social cells, and covenant lifecycle management in the AWAI human-network plane.",
+    "description": "Governed ontology for consent-bound keeping bonds, social cells, and Kotoba artifact validation within the AWAI human-network plane.",
     "displayName": "Mimamori Covenant Ontology",
     "rid": "ri.ontology.main.ontology.network-awai-app-mimamori-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

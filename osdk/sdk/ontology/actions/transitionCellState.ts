@@ -11,16 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace transitionCellState {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactId: {
-      displayName: 'ArtifactId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'string';
-    };
-    cellId: {
-      displayName: 'CellId';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
     cellState: {
@@ -41,14 +35,14 @@ export namespace transitionCellState {
       nullable: false;
       type: 'boolean';
     };
-    executionMode: {
-      displayName: 'ExecutionMode';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    governanceMode: {
-      displayName: 'GovernanceMode';
+    executionMode: {
+      displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,16 +53,16 @@ export namespace transitionCellState {
       nullable: false;
       type: 'string';
     };
-    isPublic: {
-      displayName: 'IsPublic';
+    isSealed: {
+      displayName: 'IsSealed';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastTransition: {
-      displayName: 'LastTransition';
+    lastTransitionAt: {
+      displayName: 'LastTransitionAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     memberCount: {
@@ -76,6 +70,18 @@ export namespace transitionCellState {
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,12 +98,10 @@ export namespace transitionCellState {
   };
 
   /**
-   * Advance or revert the state machine of a social cell according to governance rules.
+   * Advances a social cell through its state machine (idle → active → sealed → archived), enforcing valid transition paths.
    */
   export interface Params {
-    readonly artifactId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly cellId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly cellState: ActionParam.PrimitiveType<'string'>;
 
@@ -105,17 +109,21 @@ export namespace transitionCellState {
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly governanceMode: ActionParam.PrimitiveType<'string'>;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublic?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isSealed?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastTransition?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastTransitionAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly memberCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace transitionCellState {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Advance or revert the state machine of a social cell according to governance rules.
+     * Advances a social cell through its state machine (idle → active → sealed → archived), enforcing valid transition paths.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: transitionCellState.Params,
@@ -140,30 +148,31 @@ export namespace transitionCellState {
 }
 
 /**
- * Advance or revert the state machine of a social cell according to governance rules.
+ * Advances a social cell through its state machine (idle → active → sealed → archived), enforcing valid transition paths.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [artifactId]
- * @param {ActionParam.PrimitiveType<"string">} cellId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} cellState
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} governanceMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublic]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastTransition]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isSealed]
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastTransitionAt
  * @param {ActionParam.PrimitiveType<"integer">} memberCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface transitionCellState extends ActionDefinition<transitionCellState.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'transitionCellState';
-    description: 'Advance or revert the state machine of a social cell according to governance rules.';
+    description: 'Advances a social cell through its state machine (idle → active → sealed → archived), enforcing valid transition paths.';
     displayName: 'Transition Cell State';
     modifiedEntities: {
       SocialCell: {

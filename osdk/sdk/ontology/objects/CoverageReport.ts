@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KeepingBond } from './KeepingBond.js';
+import type { SocialCell } from './SocialCell.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +17,32 @@ import type {
 
 export namespace CoverageReport {
   export type PropertyKeys =
-    | 'actorCount'
+    | 'canonicalTargetId'
     | 'coverageRatio'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'generatedAt'
     | 'governanceStatus'
-    | 'reportId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'totalBonds'
+    | 'totalPublications'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveredBonds: KeepingBond.ObjectSet;
+    readonly coveredCells: SocialCell.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActorCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly actorCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,6 +64,12 @@ export namespace CoverageReport {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -79,15 +88,27 @@ export namespace CoverageReport {
     /**
      *   property status: active
      *
-     *   display name: 'ReportId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly reportId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'TotalBonds'
      */
     readonly totalBonds: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalPublications'
+     */
+    readonly totalPublications: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +142,16 @@ export interface CoverageReport extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CoverageReport';
-  primaryKeyApiName: 'reportId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CoverageReport.ObjectSet;
     props: CoverageReport.Props;
     linksType: CoverageReport.Links;
     strictProps: CoverageReport.StrictProps;
-    requiredProps: 'reportId';
+    requiredProps: 'entityId';
     apiName: 'CoverageReport';
-    description: 'A generated report summarizing covenant coverage across the actor network.';
+    description: 'A generated report summarizing bond coverage and cell activity.';
     displayName: 'Coverage Report';
     icon: {
       type: 'blueprint';
@@ -139,24 +160,24 @@ export interface CoverageReport extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredBonds: $ObjectMetadata.Link<KeepingBond, true>;
+      coveredCells: $ObjectMetadata.Link<SocialCell, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'reportId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ActorCount'
+       *   display name: 'CanonicalTargetId'
        */
-      actorCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,6 +199,12 @@ export interface CoverageReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -196,15 +223,27 @@ export interface CoverageReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReportId'
+       *   display name: 'OntologyVerificationState'
        */
-      reportId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'TotalBonds'
        */
       totalBonds: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalPublications'
+       */
+      totalPublications: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +259,7 @@ export interface CoverageReport extends $ObjectTypeDefinition {
     };
     rid: 'ri.CoverageReport';
     status: 'ACTIVE';
-    titleProperty: 'reportId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +269,7 @@ export const CoverageReport = {
   type: 'object',
   apiName: 'CoverageReport',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'reportId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CoverageReport',

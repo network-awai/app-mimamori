@@ -11,22 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace revokeKeepingBond {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bondId: {
-      displayName: 'BondId';
+    bondState: {
+      displayName: 'BondState';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    consentToken: {
-      displayName: 'ConsentToken';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    covenantScope: {
-      displayName: 'CovenantScope';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    consentDigest: {
+      displayName: 'ConsentDigest';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     createdAt: {
@@ -41,6 +41,18 @@ export namespace revokeKeepingBond {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    establishedAt: {
+      displayName: 'EstablishedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,35 +65,29 @@ export namespace revokeKeepingBond {
       nullable: false;
       type: 'string';
     };
-    identityId: {
-      displayName: 'IdentityId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    isActive: {
-      displayName: 'IsActive';
+    isEgressPermitted: {
+      displayName: 'IsEgressPermitted';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    originActorId: {
-      displayName: 'OriginActorId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    reportId: {
-      displayName: 'ReportId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    targetActorId: {
-      displayName: 'TargetActorId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
+    };
+    revokedAt: {
+      displayName: 'RevokedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -98,32 +104,34 @@ export namespace revokeKeepingBond {
   };
 
   /**
-   * Deactivate an active keeping bond, preserving the consent record for audit.
+   * Transitions an active keeping bond to revoked state, recording the revocation timestamp and updating egress posture.
    */
   export interface Params {
-    readonly bondId: ActionParam.PrimitiveType<'string'>;
+    readonly bondState: ActionParam.PrimitiveType<'string'>;
 
-    readonly consentToken: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly covenantScope?: ActionParam.PrimitiveType<'string'> | null;
+    readonly consentDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
+    readonly establishedAt: ActionParam.PrimitiveType<'timestamp'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly identityId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isEgressPermitted?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly originActorId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly reportId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly targetActorId: ActionParam.PrimitiveType<'string'>;
+    readonly revokedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,7 +141,7 @@ export namespace revokeKeepingBond {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Deactivate an active keeping bond, preserving the consent record for audit.
+     * Transitions an active keeping bond to revoked state, recording the revocation timestamp and updating egress posture.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: revokeKeepingBond.Params,
@@ -148,31 +156,32 @@ export namespace revokeKeepingBond {
 }
 
 /**
- * Deactivate an active keeping bond, preserving the consent record for audit.
+ * Transitions an active keeping bond to revoked state, recording the revocation timestamp and updating egress posture.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} bondId
- * @param {ActionParam.PrimitiveType<"string">} consentToken
- * @param {ActionParam.PrimitiveType<"string">} [covenantScope]
+ * @param {ActionParam.PrimitiveType<"string">} bondState
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} consentDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"timestamp">} establishedAt
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [identityId]
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} originActorId
- * @param {ActionParam.PrimitiveType<"string">} [reportId]
- * @param {ActionParam.PrimitiveType<"string">} targetActorId
+ * @param {ActionParam.PrimitiveType<"boolean">} [isEgressPermitted]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [revokedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface revokeKeepingBond extends ActionDefinition<revokeKeepingBond.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'revokeKeepingBond';
-    description: 'Deactivate an active keeping bond, preserving the consent record for audit.';
+    description: 'Transitions an active keeping bond to revoked state, recording the revocation timestamp and updating egress posture.';
     displayName: 'Revoke Keeping Bond';
     modifiedEntities: {
       KeepingBond: {

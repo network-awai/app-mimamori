@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { KeepingBond } from './KeepingBond.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +19,40 @@ import type {
 
 export namespace ActorIdentity {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'didValue'
     | 'displayName'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'identityId'
-    | 'isVerified'
-    | 'registeredAt'
+    | 'isResident'
+    | 'ontologyVerificationState'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
+    | 'trustLevel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly bondsHeld: KeepingBond.ObjectSet;
-    readonly bondsInitiated: KeepingBond.ObjectSet;
+    readonly bonds: KeepingBond.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DidValue'
+     *   display name: 'CreatedAt'
      */
-    readonly didValue: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -62,6 +68,12 @@ export namespace ActorIdentity {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,21 +86,33 @@ export namespace ActorIdentity {
     /**
      *   property status: active
      *
-     *   display name: 'IdentityId'
+     *   display name: 'IsResident'
      */
-    readonly identityId: $PropType['string'];
+    readonly isResident: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'RegistrationTimestamp'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TrustLevel'
+     */
+    readonly trustLevel: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -122,16 +146,16 @@ export interface ActorIdentity extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ActorIdentity';
-  primaryKeyApiName: 'identityId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ActorIdentity.ObjectSet;
     props: ActorIdentity.Props;
     linksType: ActorIdentity.Links;
     strictProps: ActorIdentity.StrictProps;
-    requiredProps: 'identityId';
+    requiredProps: 'entityId';
     apiName: 'ActorIdentity';
-    description: 'A DID-based identity record for an actor in the AWAI human-network plane.';
+    description: 'A registered social actor within the AWAI network plane, bound by manifest.edn contract.';
     displayName: 'Actor Identity';
     icon: {
       type: 'blueprint';
@@ -140,31 +164,32 @@ export interface ActorIdentity extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      bondsHeld: $ObjectMetadata.Link<KeepingBond, true>;
-      bondsInitiated: $ObjectMetadata.Link<KeepingBond, true>;
+      bonds: $ObjectMetadata.Link<KeepingBond, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'identityId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DidValue'
-       */
-      didValue: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,6 +205,12 @@ export interface ActorIdentity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -192,21 +223,33 @@ export interface ActorIdentity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IdentityId'
+       *   display name: 'IsResident'
        */
-      identityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      isResident: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'OntologyVerificationState'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'RegistrationTimestamp'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TrustLevel'
+       */
+      trustLevel: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,7 +265,7 @@ export interface ActorIdentity extends $ObjectTypeDefinition {
     };
     rid: 'ri.ActorIdentity';
     status: 'ACTIVE';
-    titleProperty: 'identityId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -232,7 +275,7 @@ export const ActorIdentity = {
   type: 'object',
   apiName: 'ActorIdentity',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'identityId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ActorIdentity',

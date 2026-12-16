@@ -11,16 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateCoverageReport {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    actorCount: {
-      displayName: 'ActorCount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     coverageRatio: {
       displayName: 'CoverageRatio';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'double';
     };
     createdAt: {
@@ -34,6 +34,12 @@ export namespace generateCoverageReport {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,14 +59,26 @@ export namespace generateCoverageReport {
       nullable: false;
       type: 'string';
     };
-    reportId: {
-      displayName: 'ReportId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     totalBonds: {
       displayName: 'TotalBonds';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    totalPublications: {
+      displayName: 'TotalPublications';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -80,16 +98,18 @@ export namespace generateCoverageReport {
   };
 
   /**
-   * Produce a snapshot report of covenant coverage across the actor network.
+   * Aggregates active bonds and publications across social cells to produce a coverage report with ratio and totals.
    */
   export interface Params {
-    readonly actorCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly coverageRatio: ActionParam.PrimitiveType<'double'>;
+    readonly coverageRatio?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -97,9 +117,13 @@ export namespace generateCoverageReport {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly reportId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly totalBonds: ActionParam.PrimitiveType<'integer'>;
+
+    readonly totalPublications: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace generateCoverageReport {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Produce a snapshot report of covenant coverage across the actor network.
+     * Aggregates active bonds and publications across social cells to produce a coverage report with ratio and totals.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateCoverageReport.Params,
@@ -124,28 +148,31 @@ export namespace generateCoverageReport {
 }
 
 /**
- * Produce a snapshot report of covenant coverage across the actor network.
+ * Aggregates active bonds and publications across social cells to produce a coverage report with ratio and totals.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [actorCount]
- * @param {ActionParam.PrimitiveType<"double">} coverageRatio
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} [coverageRatio]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"timestamp">} generatedAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} reportId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} totalBonds
+ * @param {ActionParam.PrimitiveType<"integer">} totalPublications
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface generateCoverageReport extends ActionDefinition<generateCoverageReport.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateCoverageReport';
-    description: 'Produce a snapshot report of covenant coverage across the actor network.';
+    description: 'Aggregates active bonds and publications across social cells to produce a coverage report with ratio and totals.';
     displayName: 'Generate Coverage Report';
     modifiedEntities: {
       CoverageReport: {

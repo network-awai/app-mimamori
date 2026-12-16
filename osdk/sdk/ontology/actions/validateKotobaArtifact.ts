@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateKotobaArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactId: {
-      displayName: 'ArtifactId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -29,16 +29,16 @@ export namespace validateKotobaArtifact {
       nullable: false;
       type: 'boolean';
     };
-    executionMode: {
-      displayName: 'ExecutionMode';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    goldenHash: {
-      displayName: 'GoldenHash';
+    executionMode: {
+      displayName: 'ExecutionMode';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     governanceStatus: {
@@ -47,20 +47,26 @@ export namespace validateKotobaArtifact {
       nullable: false;
       type: 'string';
     };
-    isValid: {
-      displayName: 'IsValid';
+    isValidated: {
+      displayName: 'IsValidated';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    lastValidatedAt: {
-      displayName: 'LastValidatedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
-    specVersion: {
-      displayName: 'SpecVersion';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    statusLabel: {
+      displayName: 'StatusLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -69,6 +75,12 @@ export namespace validateKotobaArtifact {
       displayName: 'UpdatedAt';
       multiplicity: false;
       nullable: true;
+      type: 'timestamp';
+    };
+    validatedAt: {
+      displayName: 'ValidatedAt';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
     };
     validationDigest: {
@@ -80,28 +92,32 @@ export namespace validateKotobaArtifact {
   };
 
   /**
-   * Run ontology parity checks and golden-file validation against an S-form artifact.
+   * Runs the Kotoba S-form validation pipeline on an artifact, computing the validation digest and setting the validated flag.
    */
   export interface Params {
-    readonly artifactId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly goldenHash?: ActionParam.PrimitiveType<'string'> | null;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isValid: ActionParam.PrimitiveType<'boolean'>;
+    readonly isValidated: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastValidatedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly specVersion: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly statusLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly validatedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
@@ -109,7 +125,7 @@ export namespace validateKotobaArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Run ontology parity checks and golden-file validation against an S-form artifact.
+     * Runs the Kotoba S-form validation pipeline on an artifact, computing the validation digest and setting the validated flag.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateKotobaArtifact.Params,
@@ -124,28 +140,30 @@ export namespace validateKotobaArtifact {
 }
 
 /**
- * Run ontology parity checks and golden-file validation against an S-form artifact.
+ * Runs the Kotoba S-form validation pipeline on an artifact, computing the validation digest and setting the validated flag.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} [goldenHash]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isValid
- * @param {ActionParam.PrimitiveType<"timestamp">} lastValidatedAt
- * @param {ActionParam.PrimitiveType<"string">} specVersion
+ * @param {ActionParam.PrimitiveType<"boolean">} isValidated
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} statusLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} validatedAt
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface validateKotobaArtifact extends ActionDefinition<validateKotobaArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateKotobaArtifact';
-    description: 'Run ontology parity checks and golden-file validation against an S-form artifact.';
+    description: 'Runs the Kotoba S-form validation pipeline on an artifact, computing the validation digest and setting the validated flag.';
     displayName: 'Validate Kotoba Artifact';
     modifiedEntities: {
       KotobaArtifact: {

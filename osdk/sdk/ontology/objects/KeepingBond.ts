@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ActorIdentity } from './ActorIdentity.js';
-import type { CoverageReport } from './CoverageReport.js';
+import type { SocialCell } from './SocialCell.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,46 +18,46 @@ import type {
 
 export namespace KeepingBond {
   export type PropertyKeys =
-    | 'bondId'
-    | 'consentToken'
-    | 'covenantScope'
+    | 'bondState'
+    | 'canonicalTargetId'
+    | 'consentDigest'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
+    | 'establishedAt'
     | 'executionMode'
     | 'governanceStatus'
-    | 'identityId'
-    | 'isActive'
-    | 'originActorId'
-    | 'reportId'
-    | 'targetActorId'
+    | 'isEgressPermitted'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'revokedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly boundActor: $SingleLinkAccessor<ActorIdentity>;
-    readonly originatingActor: $SingleLinkAccessor<ActorIdentity>;
-    readonly sourceReport: $SingleLinkAccessor<CoverageReport>;
+    readonly governedCells: SocialCell.ObjectSet;
+    readonly holder: $SingleLinkAccessor<ActorIdentity>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BondId'
+     *   display name: 'BondState'
      */
-    readonly bondId: $PropType['string'];
+    readonly bondState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ConsentToken'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly consentToken: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CovenantScope'
+     *   display name: 'ConsentDigest'
      */
-    readonly covenantScope: $PropType['string'] | undefined;
+    readonly consentDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,6 +73,18 @@ export namespace KeepingBond {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'EstablishedAt'
+     */
+    readonly establishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -85,33 +97,27 @@ export namespace KeepingBond {
     /**
      *   property status: active
      *
-     *   display name: 'IdentityId'
+     *   display name: 'IsEgressPermitted'
      */
-    readonly identityId: $PropType['string'] | undefined;
+    readonly isEgressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OriginActorId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly originActorId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReportId'
+     *   display name: 'RevokedAt'
      */
-    readonly reportId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TargetActorId'
-     */
-    readonly targetActorId: $PropType['string'] | undefined;
+    readonly revokedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -145,16 +151,16 @@ export interface KeepingBond extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'KeepingBond';
-  primaryKeyApiName: 'bondId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: KeepingBond.ObjectSet;
     props: KeepingBond.Props;
     linksType: KeepingBond.Links;
     strictProps: KeepingBond.StrictProps;
-    requiredProps: 'bondId';
+    requiredProps: 'entityId';
     apiName: 'KeepingBond';
-    description: 'An explicit, consent-bound bond of watchful care between actors, without surveillance or scoring.';
+    description: 'An explicit, consent-bound covenant between actors that enables mutual observation without surveillance.';
     displayName: 'Keeping Bond';
     icon: {
       type: 'blueprint';
@@ -163,38 +169,37 @@ export interface KeepingBond extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      boundActor: $ObjectMetadata.Link<ActorIdentity, false>;
-      originatingActor: $ObjectMetadata.Link<ActorIdentity, false>;
-      sourceReport: $ObjectMetadata.Link<CoverageReport, false>;
+      governedCells: $ObjectMetadata.Link<SocialCell, true>;
+      holder: $ObjectMetadata.Link<ActorIdentity, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'bondId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BondId'
+       *   display name: 'BondState'
        */
-      bondId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      bondState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ConsentToken'
+       *   display name: 'CanonicalTargetId'
        */
-      consentToken: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CovenantScope'
+       *   display name: 'ConsentDigest'
        */
-      covenantScope: $PropertyDef<'string', 'nullable', 'single'>;
+      consentDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,6 +215,18 @@ export interface KeepingBond extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EstablishedAt'
+       */
+      establishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -222,33 +239,27 @@ export interface KeepingBond extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IdentityId'
+       *   display name: 'IsEgressPermitted'
        */
-      identityId: $PropertyDef<'string', 'nullable', 'single'>;
+      isEgressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OriginActorId'
+       *   display name: 'RepositoryAnchorId'
        */
-      originActorId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReportId'
+       *   display name: 'RevokedAt'
        */
-      reportId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TargetActorId'
-       */
-      targetActorId: $PropertyDef<'string', 'nullable', 'single'>;
+      revokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -264,7 +275,7 @@ export interface KeepingBond extends $ObjectTypeDefinition {
     };
     rid: 'ri.KeepingBond';
     status: 'ACTIVE';
-    titleProperty: 'bondId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -274,7 +285,7 @@ export const KeepingBond = {
   type: 'object',
   apiName: 'KeepingBond',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'bondId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.KeepingBond',

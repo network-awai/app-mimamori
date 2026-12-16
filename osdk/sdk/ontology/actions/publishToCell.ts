@@ -11,23 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishToCell {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    authorActorId: {
-      displayName: 'AuthorActorId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    cellId: {
-      displayName: 'CellId';
+    coverageScore: {
+      displayName: 'CoverageScore';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    contentHash: {
-      displayName: 'ContentHash';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
+      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,6 +35,12 @@ export namespace publishToCell {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,17 +53,35 @@ export namespace publishToCell {
       nullable: false;
       type: 'string';
     };
-    publicationId: {
-      displayName: 'PublicationId';
+    isPublished: {
+      displayName: 'IsPublished';
       multiplicity: false;
       nullable: false;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     publishedAt: {
       displayName: 'PublishedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceArtifactId: {
+      displayName: 'SourceArtifactId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,47 +95,45 @@ export namespace publishToCell {
       nullable: false;
       type: 'string';
     };
-    visibilityLevel: {
-      displayName: 'VisibilityLevel';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
   };
 
   /**
-   * Publish a new artifact into a social cell, subject to covenant and visibility rules.
+   * Publishes a validated KotobaArtifact into a social cell, creating a SocialPublication record gated by bond and cell state.
    */
   export interface Params {
-    readonly authorActorId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly cellId: ActionParam.PrimitiveType<'string'>;
-
-    readonly contentHash: ActionParam.PrimitiveType<'string'>;
+    readonly coverageScore: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly publicationId: ActionParam.PrimitiveType<'string'>;
+    readonly isPublished: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceArtifactId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly visibilityLevel?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Publish a new artifact into a social cell, subject to covenant and visibility rules.
+     * Publishes a validated KotobaArtifact into a social cell, creating a SocialPublication record gated by bond and cell state.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishToCell.Params,
@@ -132,29 +148,31 @@ export namespace publishToCell {
 }
 
 /**
- * Publish a new artifact into a social cell, subject to covenant and visibility rules.
+ * Publishes a validated KotobaArtifact into a social cell, creating a SocialPublication record gated by bond and cell state.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} authorActorId
- * @param {ActionParam.PrimitiveType<"string">} cellId
- * @param {ActionParam.PrimitiveType<"string">} contentHash
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} coverageScore
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} publicationId
- * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} isPublished
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [sourceArtifactId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} [visibilityLevel]
  */
 export interface publishToCell extends ActionDefinition<publishToCell.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishToCell';
-    description: 'Publish a new artifact into a social cell, subject to covenant and visibility rules.';
+    description: 'Publishes a validated KotobaArtifact into a social cell, creating a SocialPublication record gated by bond and cell state.';
     displayName: 'Publish to Cell';
     modifiedEntities: {
       SocialPublication: {

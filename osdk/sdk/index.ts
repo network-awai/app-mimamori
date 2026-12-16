@@ -14,8 +14,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   ActorIdentity,
   CoverageReport,
+  RepositoryAnchor,
   KeepingBond,
   KotobaArtifact,
+  SekaiShushuDomain,
   SocialCell,
   SocialPublication,
 } from './ontology/objects.js';
